@@ -1,0 +1,26 @@
+query($endCursor:String) {
+  search(query:"repo:NousResearch/hermes-agent is:issue author:teknium1 is:closed created:<=2026-12-21 sort:created-asc", type:ISSUE, first:50, after:$endCursor) {
+    pageInfo { hasNextPage endCursor }
+    issueCount
+    nodes {
+      ... on Issue {
+        number
+        timelineItems(last:1, itemTypes:[CLOSED_EVENT]) {
+          nodes {
+            ... on ClosedEvent {
+              closer {
+                __typename
+                ... on PullRequest {
+                  repository { nameWithOwner }
+                  number title changedFiles mergedAt
+                  author { login }
+                  mergedBy { login }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
